@@ -157,10 +157,19 @@ def choose_winner():
 
 
 def apply_revision(text):
-    """Second-pass revision of the winning draft; exact and asserted."""
+    """Second-pass revision of the winning draft; exact and asserted.
+
+    The revision must change the draft (a no-op replacement is a bug, not
+    a revision) and must not lengthen the line: the whole point of this
+    pass was to cut committee wording for spoken wording.
+    """
     if REVISION_OLD not in text:
         raise ValueError("revision anchor not found in winning draft")
     revised = text.replace(REVISION_OLD, REVISION_NEW, 1)
+    if revised == text:
+        raise ValueError("revision left the winning draft unchanged")
+    if len(revised) > len(text):
+        raise ValueError("revision made the winning line longer")
     validate_entry(revised)
     return revised
 
